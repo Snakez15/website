@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IP TERMINAL</title>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: black;
+        color: #00ff00;
+        font-family: "Courier New", monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .scanlines {
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+            to bottom,
+            rgba(0,0,0,0) 0px,
+            rgba(0,0,0,0) 2px,
+            rgba(0,0,0,0.15) 3px
+        );
+        pointer-events: none;
+    }
+
+    .container {
+        text-align: center;
+        padding: 40px;
+        border: 2px solid #00ff00;
+        box-shadow: 0 0 30px #00ff00;
+        animation: flicker 0.15s infinite alternate;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 2.5rem;
+    }
+
+    #ip {
+        margin-top: 20px;
+        font-size: 3rem;
+        letter-spacing: 4px;
+        animation: glitch 0.2s infinite alternate;
+    }
+
+    button {
+        margin-top: 30px;
+        background: black;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+        padding: 10px 20px;
+        font-family: inherit;
+        cursor: pointer;
+    }
+
+    @keyframes flicker {
+        0% { opacity: 1; }
+        100% { opacity: 0.85; }
+    }
+
+    @keyframes glitch {
+        0% { text-shadow: 2px 0 red, -2px 0 blue; }
+        100% { text-shadow: -2px 0 red, 2px 0 blue; }
+    }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<div class="container">
+    <h1>YOUR IP ADDRESS</h1>
+    <div id="ip">LOADING...</div>
+    <button onclick="goFullscreen()">ENTER FULLSCREEN</button>
+    <button onclick="toggleFlash()">TOGGLE STROBE</button>
+</div>
+
+<script>
+let flashing = true;
+let flashInterval;
+
+// Get public IP
+fetch("https://api.ipify.org?format=json")
+    .then(r => r.json())
+    .then(d => document.getElementById("ip").textContent = d.ip)
+    .catch(() => document.getElementById("ip").textContent = "ERROR");
+
+// Strobe effect
+function startFlash() {
+    flashInterval = setInterval(() => {
+        document.body.style.background =
+            document.body.style.background === "black" ? "white" : "black";
+        document.body.style.color =
+            document.body.style.color === "black" ? "#00ff00" : "black";
+    }, 80); // VERY FAST FLASH
+}
+
+function stopFlash() {
+    clearInterval(flashInterval);
+    document.body.style.background = "black";
+    document.body.style.color = "#00ff00";
+}
+
+function toggleFlash() {
+    flashing = !flashing;
+    if (flashing) startFlash();
+    else stopFlash();
+}
+
+// Fullscreen
+function goFullscreen() {
+    document.documentElement.requestFullscreen();
+}
+
+// Auto start strobe
+startFlash();
+</script>
+
+</body>
+</html>
